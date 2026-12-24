@@ -123,7 +123,10 @@ docker exec -it baxter_ros1_container bash -c "source /opt/ros/indigo/setup.bash
 ```
 
 Run the included example script (a joint-position wave demo using the Baxter
-SDK, from the shared workspace):
+SDK, from the shared workspace). **The script enables the robot and never
+disables it.** Run the disable command below when it ends, and also if it stops
+early. It has not been run on a robot in its current form (see
+[Known limitations](#known-limitations)):
 
 ```bat
 docker exec -it baxter_ros1_container bash -c "source /opt/ros/indigo/setup.bash && source /ros/ws_baxter/devel/setup.bash && python /shared_ws/simple_baxter_control.py"
@@ -154,6 +157,13 @@ For ROS 2 workflow notes and Sawyer (Intera SDK) simulation commands, see
 
 ## Known limitations
 
+- **The wave script is not tested on the robot.** Until December 2026,
+  `shared_ws/simple_baxter_control.py` called `Limb.set_joint_position`, a
+  method the Baxter SDK does not have. It would have moved the right arm to the
+  wave pose, stopped with an error, and left the robot enabled. The wave now
+  uses `move_to_joint_positions`, the call the script already used for its
+  first move. This was checked only against a small program that stands in for
+  the robot. The script still leaves the robot enabled when it ends.
 - **The ROS 1 to ROS 2 bridge is not working yet.** Building `ros1_bridge`
   needs a ROS 1 and a ROS 2 install sourced in the same shell. The bridge
   container (Ubuntu 18.04) has ROS 1 Melodic message packages and build

@@ -46,9 +46,9 @@ def main():
     
     # Wave motion
     for i in range(3):
-        right_arm.set_joint_position('right_w2', 1.0)
+        right_arm.move_to_joint_positions({'right_w2': 1.0})
         rospy.sleep(0.5)
-        right_arm.set_joint_position('right_w2', -1.0)
+        right_arm.move_to_joint_positions({'right_w2': -1.0})
         rospy.sleep(0.5)
     
     # Return to neutral position
