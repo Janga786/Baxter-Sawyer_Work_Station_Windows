@@ -11,11 +11,14 @@ I built this in summer 2025 during my research assistantship with Dr. Kevin
 Wedeward at Fort Lewis College, where I revived two Rethink robots (Sawyer and
 Baxter) and set up their ROS 1 / ROS 2 development environment.
 
-**Status.** The ROS 1 container with the Baxter SDK is the path that talks to the
-robot. The ROS 1 to ROS 2 bridge is not finished (see
-[Known limitations](#known-limitations)). Sawyer is covered only by reference
-commands in [`docs/sawyer_simulation_commands.md`](docs/sawyer_simulation_commands.md);
-the containers do not include the Intera SDK.
+**Status.** The ROS 1 container with the Baxter SDK is meant to control the
+robot. In a test with a stand-in for the robot it could read topics and call
+services, but the commands it publishes, including enable and disable, did not
+arrive. The ROS 1 to ROS 2 bridge is not finished.
+[Known limitations](#known-limitations) covers both. Sawyer is covered only by
+reference commands in
+[`docs/sawyer_simulation_commands.md`](docs/sawyer_simulation_commands.md); the
+containers do not include the Intera SDK.
 
 ## Architecture
 
@@ -47,8 +50,8 @@ the containers do not include the Intera SDK.
   the Rethink Robotics SDK (`baxter`, `baxter_interface`, `baxter_tools`,
   `baxter_common`, `baxter_examples`) cloned and built in a catkin workspace
   at `/ros/ws_baxter`. `ROS_MASTER_URI` points at the robot, which runs the
-  ROS master on its on-board computer. This container is what talks to the
-  physical robot.
+  ROS master on its on-board computer. With this setup its
+  commands do not reach the robot; see [Known limitations](#known-limitations).
 - **`ros_bridge_container`** (`bridge/Dockerfile`) — an Ubuntu 18.04
   environment with ROS 1 Melodic message packages and build tools, intended
   for building `ros1_bridge` so ROS 2 nodes can exchange topics with the
@@ -110,6 +113,10 @@ docker-compose ps
 
 ## Usage
 
+The commands below that enable, move or disable the robot need a network setup
+that this repository does not have yet. See
+[Known limitations](#known-limitations).
+
 Enable the robot (required before any movement):
 
 ```bat
@@ -170,13 +177,17 @@ For ROS 2 workflow notes and Sawyer (Intera SDK) simulation commands, see
   tools but no ROS 2 install, and its `/start_bridge.sh` sources Noetic and
   Humble paths that are not present. The MoveIt container carries the
   `ros1_bridge` source. Neither container has both installs, so the
-  bridge cannot be built as committed. Until then, control the robot directly
-  through the ROS 1 container.
-- **ROS 1 networking through Docker Desktop NAT.** ROS 1 requires
-  bidirectional connectivity between nodes and the master. Publishing and
-  service calls from the containers to the robot work; callbacks from the
-  robot back into a container can be affected by NAT and may require
-  additional network configuration depending on your setup.
+  bridge cannot be built as committed.
+- **Commands published from the container do not reach the robot.** In ROS 1 the
+  receiver connects back to the publisher. `docker-compose.yml` sets no
+  `ROS_IP`, so the container announces itself under a name that the robot cannot
+  look up. Enabling, disabling and every joint command are published topics. This
+  was checked with two Linux containers, one standing in for the robot. Reading a
+  topic and calling a service worked, but a published message and
+  `enable_robot.py -e` did not arrive. Both worked once `ROS_IP` was set to an
+  address the other container could reach. Behind Docker Desktop the robot also
+  needs a network path back into the container. That part is not solved here, and
+  none of this was tested on Windows or on a robot.
 - **GUI tools need an X server.** RViz 2 and other Qt tools in the MoveIt
   container render through `DISPLAY` (default `host.docker.internal:0.0`),
   which requires an X server such as VcXsrv running on Windows.
@@ -191,7 +202,8 @@ For ROS 2 workflow notes and Sawyer (Intera SDK) simulation commands, see
   the first build are the most common cause.
 - **Robot does not enable** — confirm the robot is powered on and reachable
   (`ping 192.168.42.2` from the host), and that `BAXTER_IP` /
-  `ROS_MASTER_URI` match your robot's actual address.
+  `ROS_MASTER_URI` match your robot's actual address. If they do, see the network
+  item under [Known limitations](#known-limitations).
 - **Container exits immediately** — check logs with
   `docker-compose logs <service>`; `docker-compose ps` shows the state of
   all three services.
