@@ -4,8 +4,8 @@ A Docker-based development workstation for Rethink Robotics Baxter and Sawyer
 robots on Windows. Baxter's SDK targets ROS 1 Indigo (Ubuntu 14.04), which is
 hard to install on current machines and does not run on Windows. This repo
 puts that ROS 1 stack in a container next to a ROS 2 Humble + MoveIt 2
-container, managed with Docker Compose and Windows batch scripts, so no Linux
-dual-boot or VM is needed.
+container, managed with Docker Compose and Windows batch scripts. It is meant
+to avoid a Linux dual-boot or VM.
 
 I built this in summer 2025 during my research assistantship with Dr. Kevin
 Wedeward at Fort Lewis College, where I revived two Rethink robots (Sawyer and
