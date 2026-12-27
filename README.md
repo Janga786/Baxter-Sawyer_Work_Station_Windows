@@ -11,6 +11,10 @@ I built this in summer 2025 during my research assistantship with Dr. Kevin
 Wedeward at Fort Lewis College, where I revived two Rethink robots (Sawyer and
 Baxter) and set up their ROS 1 / ROS 2 development environment.
 
+![Two red robots in a lab: Sawyer in front with its arm raised, and the two-armed Baxter behind it](docs/media/sawyer_and_baxter.jpg)
+
+*Sawyer in front, Baxter behind. The photo does not show this container setup in use.*
+
 **Status.** The ROS 1 container with the Baxter SDK is meant to control the
 robot. In a test with a stand-in for the robot it could read topics and call
 services, but the commands it publishes, including enable and disable, did not
