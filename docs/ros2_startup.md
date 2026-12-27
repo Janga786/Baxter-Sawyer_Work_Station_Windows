@@ -13,9 +13,8 @@ cd /shared_ws && source /opt/ros/humble/setup.bash
 ## Custom programming
 
 From this shell you can write ROS 2 code against the standard MoveIt 2 and
-trajectory interfaces. Commands are relayed to the physical robot through the
-ROS 1 bridge (see "Known limitations" in the main README for the current
-state of the bridge build).
+trajectory interfaces. The ROS 1 bridge would relay commands to the physical
+robot, but it does not work yet (see "Known limitations" in the main README).
 
 Note: `shared_ws/simple_baxter_control.py` is a ROS 1 Baxter SDK script and
 must be run inside `baxter_ros1_container`, not here. See the usage section
